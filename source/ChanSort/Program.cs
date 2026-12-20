@@ -37,6 +37,8 @@ namespace ChanSort.Ui
       Application.EnableVisualStyles();
       Application.SetCompatibleTextRenderingDefault(false);
 
+      InitNativeDllPath();
+
       do
       {
         ChangeLanguage = false;
@@ -59,6 +61,38 @@ namespace ChanSort.Ui
       MessageBox.Show(
         "Bei der Programmausführung trat folgender Fehler auf:\n" + (ex == null ? "(null)" : ex.ToString()),
         "Fehler bei Programmausführung", MessageBoxButtons.OK, MessageBoxIcon.Error);
+    }
+
+    private static void InitNativeDllPath()
+    {
+      // for .NET Framework 4.8 simulate the same native DLL lookup that's built into modern .NET runtimes
+      var osAndPlatform = "";
+      switch(Environment.OSVersion.Platform)
+      {
+        case PlatformID.Win32NT:
+          osAndPlatform = "win";
+          break;
+        case PlatformID.Unix:
+          osAndPlatform = "linux";
+          break;
+        case PlatformID.MacOSX:
+          osAndPlatform = "osx";
+          break;
+        default:
+          return;
+      }
+
+      if (Environment.Is64BitOperatingSystem)
+        osAndPlatform += "-x64";
+      else
+        osAndPlatform += "-x86";
+
+      var path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Runtimes", osAndPlatform, "native");
+      if (System.IO.Directory.Exists(path))
+      {
+        Win32.SetDefaultDllDirectories(Win32.LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
+        Win32.AddDllDirectory(path);
+      }
     }
   }
 }

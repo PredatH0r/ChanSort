@@ -185,3 +185,45 @@ public struct Philips_FLASH_DTVINFO_S_PKG
     BYTE unk[0x10000 - off0];
     s_channelBlock channelBlocks[*];
 };
+
+#undef numChannelTransponderMap
+#define numChannelTransponderMap 1300
+#undef numSatTransponderMap
+#define numSatTransponderMap 0
+#undef numTransponder
+#define numTransponder 170
+#undef numSatData
+#define numSatData 0
+#undef numUnknown
+#define numUnknown 310
+public struct Philips_FLASH_DTVINFO_TC
+{
+  char ddtc[4];
+  s_channelTransponder channelTranponderMap[numChannelTransponderMap];
+  //s_transponder transponder[numTransponder];
+  //BYTE satData[numSatData];
+  struct 
+  {
+    WORD id;
+    BYTE source_maybe;
+    BYTE satId_maybe;
+    DWORD freqInMhz;
+    BYTE unk[23];
+  } transponder[170];
+  var off0 = current_offset;
+  BYTE unk2[0x28f4 - off0];
+
+  struct
+  {
+    BYTE data[48];
+  } unknown[60];
+
+  BYTE unk1[56];
+  struct
+  {
+    BYTE data[8];
+  } something[64];
+  var off0 = current_offset;
+  BYTE unk2[0x10000 - off0];
+  s_channelBlock channelBlocks[*];
+};

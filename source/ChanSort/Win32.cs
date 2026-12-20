@@ -11,6 +11,20 @@ public static class Win32
   }
   #endregion
 
+
+  #region Kernel32
+
+  public const uint LOAD_LIBRARY_SEARCH_DEFAULT_DIRS = 0x00001000;
+
+  [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+  public static extern IntPtr AddDllDirectory(string NewDirectory);
+
+  [DllImport("kernel32.dll", SetLastError = true)]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  public static extern bool SetDefaultDllDirectories(uint DirectoryFlags);
+
+  #endregion
+
   #region User32
 
   [DllImport("User32.dll", CharSet = CharSet.Auto)]
