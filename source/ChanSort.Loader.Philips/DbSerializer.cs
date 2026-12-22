@@ -40,8 +40,6 @@ namespace ChanSort.Loader.Philips
     private readonly ChannelList dvbsPkgChannels = new ChannelList(SignalSource.DvbS | SignalSource.Provider1, "DVB-S Preset");
     private readonly Dictionary<ChannelList, Tuple<string, int>> dbFileByList = new();
     private readonly Dictionary<ChannelList, Tuple<string, int>> flashFileByList = new();
-    private int dvbtChannelRecordLength;
-    private int dvbcChannelRecordLength;
     private int ftaChannelRecordLength;
     private int pkgChannelRecordLength;
     private readonly bool reorderPhysically;

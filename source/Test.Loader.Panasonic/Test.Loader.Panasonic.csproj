@@ -21,5 +21,6 @@
       $(MSBuildProjectDirectory)\..\deployLibs.cmd $(TargetDir)
 </PostBuildEvent>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Configurations>Debug;Debug .NET 10</Configurations>
   </PropertyGroup>
 </Project>

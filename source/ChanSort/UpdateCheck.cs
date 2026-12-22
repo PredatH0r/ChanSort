@@ -1,73 +1,73 @@
-﻿using System.Net;
+﻿using System;
+#if NETFRAMEWORK
+using System.Net;
+#else
+using System.Net.Http;
+#endif
+using System.Text.RegularExpressions;
 using System.Threading;
 using ChanSort.Ui.Properties;
 using DevExpress.XtraEditors;
 
-namespace ChanSort.Ui
+namespace ChanSort.Ui;
+
+class UpdateCheck
 {
-  class UpdateCheck
+  private const string UpdateUrl = "https://api.github.com/repos/PredatH0r/ChanSort/releases?per_page=1";
+  private const string SearchString = "\"tag_name\"";
+
+  public static void CheckForNewVersion()
   {
-    private const string UpdateUrl = "https://github.com/PredatH0r/ChanSort/releases";
-    private const string SearchString = "ChanSort_";
+    var check = new UpdateCheck();
+    Thread thread = new Thread(check.Check);
+    thread.Start();
+  }
 
-    public static void CheckForNewVersion()
+  private void Check()
+  {
+    try
     {
-      var check = new UpdateCheck();
-      Thread thread = new Thread(check.Check);
-      thread.Start();
+      var newVersion = this.GetLatestVersion();
+      if (string.Compare(newVersion, MainForm.AppVersionFull.TrimStart('v'), StringComparison.InvariantCulture) > 0)
+        this.NotifyAboutNewVersion(newVersion);
     }
+    catch { /* Ignore errors */ }
+  }
 
-    private void Check()
+  private string GetLatestVersion()
+  {
+#if NETFRAMEWORK
+    using WebClient client = new WebClient();
+    client.Proxy = null; // prevent a 1min wait/timeout by a .NET bug
+    client.Headers["Accept"] = "application/vnd.github+json";
+    client.Headers["User-Agent"] = "ChanSort";
+    var response = client.DownloadString(UpdateUrl);
+#else
+    using var client = new HttpClient();
+    client.DefaultRequestHeaders.Add("Accept", "application/vnd.github+json");
+    client.DefaultRequestHeaders.Add("User-Agent", "ChanSort");
+    var response = client.GetStringAsync(UpdateUrl).GetAwaiter().GetResult();
+#endif
+
+    int start = response.IndexOf(SearchString, StringComparison.InvariantCulture);
+    if (start >= 0)
     {
-      try
-      {
-        var newVersion = this.GetLatestVersion();
-        if (newVersion.CompareTo(MainForm.AppVersionFull.TrimStart('v')) > 0)
-          this.NotifyAboutNewVersion(newVersion);
-      }
-      catch { }
+      var match = Regex.Match(response.Substring(start), @"\s*:\s*\""v([^\""]+)");
+      if (match.Success)
+        return match.Groups[1].Value;
     }
+    return string.Empty;
+  }
 
-    private string GetLatestVersion()
-    {
-      string response;
-
-      var oldProtocol = ServicePointManager.SecurityProtocol;
-      try
-      {
-        //Change SSL checks so that all checks pass
-        //ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
-        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-        using WebClient client = new WebClient();
-        client.Proxy = null; // prevent a 1min wait/timeout by a .NET bug
-        response = client.DownloadString(UpdateUrl);
-      }
-      finally
-      {
-        ServicePointManager.SecurityProtocol = oldProtocol;
-      }
-
-      int start = response.IndexOf(SearchString);
-      if (start >= 0)
-      {
-        int end = response.IndexOf(".zip", start);
-        int len = end - start - SearchString.Length;
-        if (len >= 10) // YYYY-MM-DD plus optional _HHmm suffix for a revision
-          return response.Substring(start + SearchString.Length, len);
-      }
-      return string.Empty;
-    }
-
-    private void NotifyAboutNewVersion(string newVersion)
-    {
-      if (XtraMessageBox.Show(
-        string.Format(Resources.UpdateCheck_NotifyAboutNewVersion_Message, newVersion),
-        Resources.UpdateCheck_NotifyAboutNewVersion_Caption,
-        System.Windows.Forms.MessageBoxButtons.YesNo,
-        System.Windows.Forms.MessageBoxIcon.Question,
-        System.Windows.Forms.MessageBoxDefaultButton.Button1) != System.Windows.Forms.DialogResult.Yes)
-        return;
-      BrowserHelper.OpenUrl(UpdateUrl);
-    }
+  private void NotifyAboutNewVersion(string newVersion)
+  {
+    if (XtraMessageBox.Show(
+          string.Format(Resources.UpdateCheck_NotifyAboutNewVersion_Message, newVersion),
+          Resources.UpdateCheck_NotifyAboutNewVersion_Caption,
+          System.Windows.Forms.MessageBoxButtons.YesNo,
+          System.Windows.Forms.MessageBoxIcon.Question,
+          System.Windows.Forms.MessageBoxDefaultButton.Button1) != System.Windows.Forms.DialogResult.Yes)
+      return;
+    BrowserHelper.OpenUrl(UpdateUrl);
   }
 }

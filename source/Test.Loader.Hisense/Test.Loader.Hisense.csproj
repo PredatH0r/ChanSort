@@ -3,6 +3,7 @@
 
   <PropertyGroup>
     <EmbeddedResourceUseDependentUponConvention>true</EmbeddedResourceUseDependentUponConvention>
+    <Configurations>Debug;Debug .NET 10</Configurations>
   </PropertyGroup>
 
   <ItemGroup>

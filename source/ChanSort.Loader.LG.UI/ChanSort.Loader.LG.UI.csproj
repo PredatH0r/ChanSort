@@ -3,7 +3,15 @@
   <PropertyGroup>
     <UseWindowsForms>true</UseWindowsForms>
     <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
+    <Configurations>Debug;Debug .NET 10</Configurations>
   </PropertyGroup>
+
+  <PropertyGroup Condition="!$(Net48)">
+    <!-- DevExpress WinForms only supports Windows -->
+    <TargetFramework>$(TargetFramework)-windows</TargetFramework>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="DevExpress.Data.Desktop" Version="26.2.3" />
     <PackageReference Include="DevExpress.Printing.Core" Version="26.2.3" />
@@ -13,29 +21,5 @@
   <ItemGroup>
     <ProjectReference Include="..\ChanSort.Api\ChanSort.Api.csproj" />
     <ProjectReference Include="..\ChanSort.Loader.LG\ChanSort.Loader.LG.csproj" />
-  </ItemGroup>
-  <ItemGroup>
-    <Reference Include="DevExpress.Data.Desktop.v26.2">
-      
-    </Reference>
-    <Reference Include="DevExpress.Data.v26.2">
-      
-    </Reference>
-    <Reference Include="DevExpress.Drawing.v26.2">
-      
-    </Reference>
-    <Reference Include="DevExpress.Printing.v26.2.Core">
-      
-    </Reference>
-    <Reference Include="DevExpress.Utils.v26.2">
-      
-    </Reference>
-    <Reference Include="DevExpress.XtraEditors.v26.2">
-      
-    </Reference>
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Update="System.Memory" Version="4.6.3" />
-    <PackageReference Update="System.Runtime.CompilerServices.Unsafe" Version="6.1.2" />
   </ItemGroup>
 </Project>

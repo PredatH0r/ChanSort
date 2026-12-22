@@ -9,5 +9,7 @@
     <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
     <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
   </ItemGroup>
-  <PropertyGroup />
+  <PropertyGroup>
+    <Configurations>Debug;Debug .NET 10</Configurations>
+  </PropertyGroup>
 </Project>

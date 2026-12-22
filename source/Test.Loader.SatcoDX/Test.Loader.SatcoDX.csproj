@@ -3,6 +3,7 @@
   <PropertyGroup>
     <RootNamespace>Test.Loader.SilvaSchneider</RootNamespace>
     <AssemblyName>Test.Loader.SilvaSchneider</AssemblyName>
+    <Configurations>Debug;Debug .NET 10</Configurations>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\ChanSort.Api\ChanSort.Api.csproj" />

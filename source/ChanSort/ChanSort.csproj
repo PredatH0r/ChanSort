@@ -1,5 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <Import Project="..\Solution.props" />
+  <PropertyGroup Condition="!$(Net48)">
+    <!-- DevExpress WinForms only supports Windows -->
+    <TargetFramework>$(TargetFramework)-windows</TargetFramework>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <RootNamespace>ChanSort.Ui</RootNamespace>
@@ -7,21 +13,8 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
     <Deterministic>false</Deterministic>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|AnyCPU'">
+    <Configurations>Debug;Debug .NET 10</Configurations>
     <OutputPath>..\Debug\</OutputPath>
-    <CodeAnalysisIgnoreBuiltInRuleSets>false</CodeAnalysisIgnoreBuiltInRuleSets>
-    <CodeAnalysisIgnoreBuiltInRules>false</CodeAnalysisIgnoreBuiltInRules>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'NoDevExpress_Debug|AnyCPU'">
-    <OutputPath>..\Debug\</OutputPath>
-    <CodeAnalysisIgnoreBuiltInRuleSets>false</CodeAnalysisIgnoreBuiltInRuleSets>
-    <CodeAnalysisIgnoreBuiltInRules>false</CodeAnalysisIgnoreBuiltInRules>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|AnyCPU'">
-    <OutputPath>..\Release\</OutputPath>
-    <CodeAnalysisIgnoreBuiltInRuleSets>false</CodeAnalysisIgnoreBuiltInRuleSets>
-    <CodeAnalysisIgnoreBuiltInRules>false</CodeAnalysisIgnoreBuiltInRules>
   </PropertyGroup>
   <PropertyGroup>
     <ApplicationIcon>app.ico</ApplicationIcon>
@@ -29,25 +22,17 @@
   <PropertyGroup>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
-  <ItemGroup>
-    <Reference Include="System.configuration" />
+  <ItemGroup Condition="$(Net48)">
+    <Reference Include="System.Configuration" />
     <Reference Include="System.Data.Linq" />
     <Reference Include="System.Design" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Update="Printing\ChannelListReport.cs">
-      <SubType>Component</SubType>
-    </Compile>
+    <Compile Update="Printing\ChannelListReport.cs" />
     <Compile Update="GlobalImageCollection.cs" />
-    <Compile Update="XGrid\XGridControl.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Update="XGrid\XGridView.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Update="XGrid\XGridView.LayoutPersister.cs">
-      <SubType>Component</SubType>
-    </Compile>
+    <Compile Update="XGrid\XGridControl.cs" />
+    <Compile Update="XGrid\XGridView.cs" />
+    <Compile Update="XGrid\XGridView.LayoutPersister.cs" />
     <EmbeddedResource Include="Properties\licenses.licx" />
   </ItemGroup>
   <ItemGroup>
@@ -151,7 +136,7 @@
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.12" />
     <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.12" />
     <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" GeneratePathProperty="true" />
-    <PackageReference Include="System.ComponentModel.Annotations" Version="5.0.0" />
+    <PackageReference Include="System.ComponentModel.Annotations" Version="5.0.0" Condition="$(Net48)" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Remove="ActionImages.resx" />
@@ -162,19 +147,14 @@
   </ItemGroup>
 
   <Target Name="CopySqliteRuntimes" AfterTargets="Build">
-    <!-- this target copies native SQLiteDLLs for selected platforms-->
-    
+    <!-- this target copies native SQLite DLLs for selected OS/platforms -->
+
     <ItemGroup>
       <_SqliteRuntimeFiles Include="$(PkgSQLitePCLRaw_lib_e_sqlite3)\runtimes\win-x64\**\*.*" RuntimeFolder="win-x64" />
       <_SqliteRuntimeFiles Include="$(PkgSQLitePCLRaw_lib_e_sqlite3)\runtimes\win-arm64\**\*.*" RuntimeFolder="win-arm64" />
-      <_SqliteRuntimeFiles Include="$(PkgSQLitePCLRaw_lib_e_sqlite3)\runtimes\osx-x64\**\*.*" RuntimeFolder="osx-x64" />
-      <_SqliteRuntimeFiles Include="$(PkgSQLitePCLRaw_lib_e_sqlite3)\runtimes\osx-arm64\**\*.*" RuntimeFolder="osx-arm64" />
-      <_SqliteRuntimeFiles Include="$(PkgSQLitePCLRaw_lib_e_sqlite3)\runtimes\linux-x64\**\*.*" RuntimeFolder="linux-x64" />
-      <_SqliteRuntimeFiles Include="$(PkgSQLitePCLRaw_lib_e_sqlite3)\runtimes\linux-arm64\**\*.*" RuntimeFolder="linux-arm64" />
     </ItemGroup>
 
-    <Copy SourceFiles="@(_SqliteRuntimeFiles)"
-          DestinationFiles="@(_SqliteRuntimeFiles->'$(OutDir)runtimes\%(RuntimeFolder)\%(RecursiveDir)%(Filename)%(Extension)')"
-          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_SqliteRuntimeFiles)" DestinationFiles="@(_SqliteRuntimeFiles->'$(OutDir)runtimes\%(RuntimeFolder)\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
+
 </Project>

@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Platforms>AnyCPU;x64</Platforms>
+    <Configurations>Debug;Debug .NET 10</Configurations>
   </PropertyGroup>
   <Import Project="..\ChanSortProject.props" />
   <ItemGroup>

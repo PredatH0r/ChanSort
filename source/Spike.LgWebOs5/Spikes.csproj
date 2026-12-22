@@ -5,9 +5,9 @@
     <RootNamespace>Spikes</RootNamespace>
     <AssemblyName>Spikes</AssemblyName>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Configurations>Debug;Debug .NET 10</Configurations>
   </PropertyGroup>
   <ItemGroup>
-    <None Include="ChecksumFinder.cs" />
     <None Include="MediaTekStatsCollector.cs" />
     <None Include="PanasonicStatsCollector.cs" />
     <None Include="PhilipsXmlStatsCollector.cs" />
@@ -20,15 +20,14 @@
     <ProjectReference Include="..\ChanSort.Loader.Philips\ChanSort.Loader.Philips.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
+    <PackageReference Include="Microsoft.CSharp" Version="4.7.0" Condition="$(Net48)" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.12" />
     <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.12" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" />
-    <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
+    <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" Condition="$(Net48)" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Remove="ChecksumFinder.cs" />
     <Compile Remove="MediaTekStatsCollector.cs" />
     <Compile Remove="PanasonicStatsCollector.cs" />
     <Compile Remove="PhilipsXmlStatsCollector.cs" />

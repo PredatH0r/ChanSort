@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Text;
+using System.Windows.Forms;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid.Views.Base;
 
@@ -7,20 +8,20 @@ namespace ChanSort.Ui
 {
   public partial class CharsetForm : XtraForm
   {
-    private readonly Encoding initialEncoding = Encoding.Default;
+    private readonly Encoding initialEncoding;
     private Encoding currentEncoding;
 
     public EventHandler<EncodingChangedEventArgs> EncodingChanged;
 
     public CharsetForm(Encoding encoding)
     {
-      this.initialEncoding = encoding;
+      initialEncoding = encoding;
       InitializeComponent();
     }
 
     public Encoding Encoding 
     { 
-      get { return this.currentEncoding; }
+      get { return currentEncoding; }
     }
 
     private void SelectEncoding(Encoding encoding)
@@ -30,28 +31,28 @@ namespace ChanSort.Ui
       {
         if (encodings[i].Name == encoding.WebName)
         {
-          this.gvCharset.FocusedRowHandle = i;
-          this.gvCharset.MakeRowVisible(i);
+          gvCharset.FocusedRowHandle = i;
+          gvCharset.MakeRowVisible(i);
         }
       }      
     }
 
     private void RaiseEncodingChanged()
     {
-      if (this.EncodingChanged != null)
-        this.EncodingChanged(this, new EncodingChangedEventArgs(this.currentEncoding));      
+      if (EncodingChanged != null)
+        EncodingChanged(this, new EncodingChangedEventArgs(currentEncoding));      
     }
 
     private void CharsetForm_Load(object sender, EventArgs e)
     {
       var encodings = Encoding.GetEncodings();
-      this.gcCharset.DataSource = encodings;
+      gcCharset.DataSource = encodings;
     }
 
     protected override void OnShown(EventArgs e)
     {
       base.OnShown(e);
-      this.SelectEncoding(this.initialEncoding);
+      SelectEncoding(initialEncoding);
     }
 
     private void gvCharset_FocusedRowChanged(object sender, FocusedRowChangedEventArgs e)
@@ -59,29 +60,29 @@ namespace ChanSort.Ui
       var encodingInfo = (EncodingInfo) gvCharset.GetFocusedRow();
       if (encodingInfo == null)
         return;
-      this.currentEncoding = Encoding.GetEncoding(encodingInfo.Name);
-      this.RaiseEncodingChanged();
+      currentEncoding = Encoding.GetEncoding(encodingInfo.Name);
+      RaiseEncodingChanged();
     }
 
     private void gvCharset_RowClick(object sender, DevExpress.XtraGrid.Views.Grid.RowClickEventArgs e)
     {
-      if (e.Clicks == 2 && this.gvCharset.IsDataRow(e.RowHandle))
-        this.DialogResult = System.Windows.Forms.DialogResult.OK;
+      if (e.Clicks == 2 && gvCharset.IsDataRow(e.RowHandle))
+        DialogResult = DialogResult.OK;
     }
 
     private void btnMyCountry_Click(object sender, EventArgs e)
     {
-      this.SelectEncoding(Encoding.Default);
+      SelectEncoding(Encoding.Default);
     }
 
-    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+    protected override void OnFormClosing(FormClosingEventArgs e)
     {
-      base.OnClosing(e);
-      if (this.DialogResult != System.Windows.Forms.DialogResult.OK)
+      base.OnFormClosing(e);
+      if (DialogResult != DialogResult.OK)
       {
         // restore initial encoding
-        this.currentEncoding = this.initialEncoding;
-        this.RaiseEncodingChanged();
+        currentEncoding = initialEncoding;
+        RaiseEncodingChanged();
       }
     }
   }

@@ -441,7 +441,11 @@ order by s.ntype,major_channel
       byte[] data = new byte[this.fileHeader.Length + workFileSize + 4];
       Array.Copy(fileHeader, data, fileHeader.Length);
       using (var stream = new FileStream(this.workFile, FileMode.Open, FileAccess.Read))
-        stream.Read(data, fileHeader.Length, (int)workFileSize);
+      {
+        var r = stream.Read(data, fileHeader.Length, (int)workFileSize);
+        if (r != workFileSize)
+          throw new InvalidOperationException("Failed to read work file");
+      }
 
       Tools.SetInt32(data, this.dbSizeOffset, (int)workFileSize, this.headerByteOrder == ByteOrder.LittleEndian);
       this.UpdateChecksum(data);

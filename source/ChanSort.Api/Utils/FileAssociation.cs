@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.Versioning;
 using Microsoft.Win32;
 
 namespace ChanSort.Api
@@ -37,6 +38,12 @@ namespace ChanSort.Api
 
     public static void CreateMissingAssociations(IEnumerable<string> fileExtensions)
     {
+#if !NETFRAMEWORK
+      // .NET 10+ check
+      if (!OperatingSystem.IsWindows())
+        return;
+#endif
+
       var filePath = Process.GetCurrentProcess().MainModule.FileName;
       var cmdLine = "\"" + filePath + "\" \"%1\"";
       var icoPath = Path.Combine(Path.GetDirectoryName(filePath), "ChanSort.ico");
@@ -47,6 +54,9 @@ namespace ChanSort.Api
       EnsureAssociationsSet(assocs);
     }
 
+#if !NETFRAMEWORK
+    [SupportedOSPlatform("windows")]
+#endif
     public static void EnsureAssociationsSet(IEnumerable<FileAssociation> associations)
     {
       bool madeChanges = false;
@@ -57,11 +67,17 @@ namespace ChanSort.Api
         RefreshDesktopIcons();
     }
 
+#if !NETFRAMEWORK
+    [SupportedOSPlatform("windows")]
+#endif
     public static void RefreshDesktopIcons()
     {
       SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_FLUSH, IntPtr.Zero, IntPtr.Zero);
     }
 
+#if !NETFRAMEWORK
+    [SupportedOSPlatform("windows")]
+#endif
     public static bool SetAssociation(string extension, string progId, string fileTypeDescription, string commandLine, string iconPath)
     {
       bool madeChanges = false;
@@ -87,6 +103,9 @@ namespace ChanSort.Api
       return madeChanges;
     }
 
+#if !NETFRAMEWORK
+    [SupportedOSPlatform("windows")]
+#endif
     private static bool SetValue(string keyPath, string name, string value, bool force = false)
     {
       using var key = Registry.CurrentUser.CreateSubKey(keyPath);
@@ -102,6 +121,9 @@ namespace ChanSort.Api
       return true;
     }
 
+#if !NETFRAMEWORK
+    [SupportedOSPlatform("windows")]
+#endif
     public static void DeleteAssociations(IEnumerable<string> extensions)
     {
       foreach (var ext in extensions)

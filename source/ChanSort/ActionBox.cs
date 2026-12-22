@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 using DevExpress.Utils;
@@ -28,6 +29,7 @@ namespace ChanSort.Ui
     public Image Discard { get { return this.imageCollection1.Images[7]; } }
 
     #region Message
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public string Message
     {
       get => this.lblMessage.Text;
@@ -92,6 +94,7 @@ namespace ChanSort.Ui
     /// <summary>
     /// Returns the action selected by the user
     /// </summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public int SelectedAction { get; protected set; }
 
     public T GetSelectedAction<T>() where T : Enum

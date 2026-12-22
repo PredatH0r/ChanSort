@@ -1,4 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Configurations>Debug;Debug .NET 10</Configurations>
+  </PropertyGroup>
   <Import Project="..\ChanSortProject.props" />
   <ItemGroup>
     <Compile Update="Resources.de.Designer.cs">
@@ -31,11 +34,28 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.Win32.Registry" Version="5.0.0" />
+    <PackageReference Include="Microsoft.Win32.Registry" Version="5.0.0" Condition="$(Net48)" />
     <PackageReference Include="System.IO.Hashing" Version="11.0.1" />
+    <PackageReference Include="System.Text.Encoding.CodePages" Version="11.0.1" />
   </ItemGroup>
   <ItemGroup>
     <Compile Remove="Utils\ChannelMappingBase.cs" />
   </ItemGroup>
-  <PropertyGroup />
+
+
+  <Target Name="CopySqliteRuntimes" AfterTargets="Build">
+    <!-- this target copies native SQLite DLLs for selected OS/platforms -->
+
+    <ItemGroup>
+      <_SqliteRuntimeFiles Include="$(PkgSQLitePCLRaw_lib_e_sqlite3)\runtimes\win-x64\**\*.*" RuntimeFolder="win-x64" />
+      <_SqliteRuntimeFiles Include="$(PkgSQLitePCLRaw_lib_e_sqlite3)\runtimes\win-arm64\**\*.*" RuntimeFolder="win-arm64" />
+      <_SqliteRuntimeFiles Include="$(PkgSQLitePCLRaw_lib_e_sqlite3)\runtimes\osx-x64\**\*.*" RuntimeFolder="osx-x64" />
+      <_SqliteRuntimeFiles Include="$(PkgSQLitePCLRaw_lib_e_sqlite3)\runtimes\osx-arm64\**\*.*" RuntimeFolder="osx-arm64" />
+      <_SqliteRuntimeFiles Include="$(PkgSQLitePCLRaw_lib_e_sqlite3)\runtimes\linux-x64\**\*.*" RuntimeFolder="linux-x64" />
+      <_SqliteRuntimeFiles Include="$(PkgSQLitePCLRaw_lib_e_sqlite3)\runtimes\linux-arm64\**\*.*" RuntimeFolder="linux-arm64" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(_SqliteRuntimeFiles)" DestinationFiles="@(_SqliteRuntimeFiles->'$(OutDir)runtimes\%(RuntimeFolder)\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
 </Project>

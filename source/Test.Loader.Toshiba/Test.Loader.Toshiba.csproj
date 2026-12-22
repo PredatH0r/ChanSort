@@ -27,5 +27,6 @@
   <PropertyGroup>
     <PostBuildEvent>$(MSBuildProjectDirectory)\..\deployLibs.cmd $(TargetDir)
 </PostBuildEvent>
+    <Configurations>Debug;Debug .NET 10</Configurations>
   </PropertyGroup>
 </Project>
