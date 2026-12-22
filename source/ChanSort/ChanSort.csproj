@@ -150,7 +150,7 @@
     <PackageReference Include="DevExpress.Win.Reporting" Version="26.2.3" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.12" />
     <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.12" />
-    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.14" />
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" GeneratePathProperty="true" />
     <PackageReference Include="System.ComponentModel.Annotations" Version="5.0.0" />
   </ItemGroup>
   <ItemGroup>
@@ -160,9 +160,21 @@
     <PackageReference Update="System.Memory" Version="4.6.3" />
     <PackageReference Update="System.Runtime.CompilerServices.Unsafe" Version="6.1.2" />
   </ItemGroup>
-  <PropertyGroup>
-    <PostBuildEvent>
-      $(MSBuildProjectDirectory)\..\deployLibs.cmd $(TargetDir)
-</PostBuildEvent>
-  </PropertyGroup>
+
+  <Target Name="CopySqliteRuntimes" AfterTargets="Build">
+    <!-- this target copies native SQLiteDLLs for selected platforms-->
+    
+    <ItemGroup>
+      <_SqliteRuntimeFiles Include="$(PkgSQLitePCLRaw_lib_e_sqlite3)\runtimes\win-x64\**\*.*" RuntimeFolder="win-x64" />
+      <_SqliteRuntimeFiles Include="$(PkgSQLitePCLRaw_lib_e_sqlite3)\runtimes\win-arm64\**\*.*" RuntimeFolder="win-arm64" />
+      <_SqliteRuntimeFiles Include="$(PkgSQLitePCLRaw_lib_e_sqlite3)\runtimes\osx-x64\**\*.*" RuntimeFolder="osx-x64" />
+      <_SqliteRuntimeFiles Include="$(PkgSQLitePCLRaw_lib_e_sqlite3)\runtimes\osx-arm64\**\*.*" RuntimeFolder="osx-arm64" />
+      <_SqliteRuntimeFiles Include="$(PkgSQLitePCLRaw_lib_e_sqlite3)\runtimes\linux-x64\**\*.*" RuntimeFolder="linux-x64" />
+      <_SqliteRuntimeFiles Include="$(PkgSQLitePCLRaw_lib_e_sqlite3)\runtimes\linux-arm64\**\*.*" RuntimeFolder="linux-arm64" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(_SqliteRuntimeFiles)"
+          DestinationFiles="@(_SqliteRuntimeFiles->'$(OutDir)runtimes\%(RuntimeFolder)\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
 </Project>

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Globalization;
 using System.Threading;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using DevExpress.XtraBars;
 using DevExpress.XtraEditors;
@@ -37,7 +38,7 @@ namespace ChanSort.Ui
       Application.EnableVisualStyles();
       Application.SetCompatibleTextRenderingDefault(false);
 
-      InitNativeDllPath();
+      SetNativeDllDirectory();
 
       do
       {
@@ -63,7 +64,7 @@ namespace ChanSort.Ui
         "Fehler bei Programmausführung", MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 
-    private static void InitNativeDllPath()
+    private static void SetNativeDllDirectory()
     {
       // for .NET Framework 4.8 simulate the same native DLL lookup that's built into modern .NET runtimes
       var osAndPlatform = "";
@@ -82,10 +83,17 @@ namespace ChanSort.Ui
           return;
       }
 
-      if (Environment.Is64BitOperatingSystem)
-        osAndPlatform += "-x64";
-      else
-        osAndPlatform += "-x86";
+      switch(RuntimeInformation.ProcessArchitecture)
+      {
+        case Architecture.X64:
+          osAndPlatform += "-x64";
+          break;
+        case Architecture.Arm64:
+          osAndPlatform += "-arm64";
+          break;
+        default:
+          return;
+      }
 
       var path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Runtimes", osAndPlatform, "native");
       if (System.IO.Directory.Exists(path))
