@@ -1,0 +1,33 @@
+# Builds everything that doesn't need a DevExpress license and runs all unit tests
+name: Build and test (no UI)
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: source
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet build ChanSort.sln -c "NoUI FW48" -nologo
+
+      - name: Test
+        run: |
+          $dlls = (Get-ChildItem Debug\net48\Test.*.dll).FullName
+          if (!$dlls) { throw "No test assemblies found" }
+          dotnet test $dlls --nologo
