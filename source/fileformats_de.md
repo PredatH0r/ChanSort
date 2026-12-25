@@ -129,6 +129,11 @@ Mehrere Marken nutzen die gleiche Hardware für DVB-S und exportieren .sdx Dateie
 ---
 Mehrere Marken nutzen die gleiche Hardware für DVB-S und DVB-C Receiver, die .HBM Dateien in unterschiedlichen Varianten exportieren.
 
+<a name="vantage"/>Vantage (Intek Digital Firmware)
+---
+"Channel dd-mm-yyyy.si" Dateien, die von Vantage DVB-Receivern mit Firmware von Intek Digital gespeichert werden  
+(die dabei ebenfalls gespeicherten "System\*.sis" und "Timer\*.sit" Dateien werden nicht benötigt)
+
 <a name="visionedge"/>VISION EDGE 4K
 ---
 database.db Datei, die von dieser DVB-S/C/T Set-Top-Box exportiert wird
