@@ -2,7 +2,7 @@
 ===================
 
 2026-12-25
-- added support for "Channel\*.si" channel lists of Vantage DVB receivers with Intek Digital firmware
+- added support for "Channel\*.si" channel lists of Vantage DVB receivers with Intek Digital firmware (e.g. Vantage HD 6000 S)
 
 2026-10-07
 - Sony Bravia 7/8 and Philips 120-125 lists: improved performance for loading and saving the list

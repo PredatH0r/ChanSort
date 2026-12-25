@@ -131,7 +131,7 @@ Mehrere Marken nutzen die gleiche Hardware für DVB-S und DVB-C Receiver, die .HB
 
 <a name="vantage"/>Vantage (Intek Digital Firmware)
 ---
-"Channel dd-mm-yyyy.si" Dateien, die von Vantage DVB-Receivern mit Firmware von Intek Digital gespeichert werden  
+"Channel dd-mm-yyyy.si" Dateien, die von Vantage DVB-Receivern mit Firmware von Intek Digital (z.B. Vantage HD 6000 S) gespeichert werden  
 (die dabei ebenfalls gespeicherten "System\*.sis" und "Timer\*.sit" Dateien werden nicht benötigt)
 
 <a name="visionedge"/>VISION EDGE 4K

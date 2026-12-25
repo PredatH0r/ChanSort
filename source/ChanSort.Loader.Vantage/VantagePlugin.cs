@@ -7,6 +7,7 @@ namespace ChanSort.Loader.Vantage
     /*
      * Vantage DVB receivers with firmware from Intek Digital save their channel list to USB as a "Channel dd-mm-yyyy.si" file
      * (together with a "System*.sis" and "Timer*.sit" file, which are not used by ChanSort).
+     * Tested with a Vantage HD 6000 S.
      */
 
     public string DllName { get; set; }
