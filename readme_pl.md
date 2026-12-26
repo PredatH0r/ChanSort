@@ -62,6 +62,7 @@ to może i tak zadziałać:
 - [Grundig](source/fileformats.md#grundig)
 - [SatcoDX: ITT, Medion, Nabo, ok., PEAQ, Schaub-Lorenz, Silva-Schneider, Telefunken, ...](source/fileformats.md#satcodx)
 - [DBM: Xoro, Strong, TechniSat, ...](source/fileformats.md#dbm)
+- [Vantage (Intek Digital)](source/fileformats.md#vantage)
 - [Loewe](source/fileformats.md#hisense)
 - [Vision Edge 4K](source/fileformats.md#visionedge)
 - [VDR](source/fileformats.md#vdr)

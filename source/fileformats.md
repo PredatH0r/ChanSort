@@ -127,6 +127,11 @@ Various brands use the same hardware for DVB-S, which exports .sdx files
 ---
 Various brands use the same hardware for DVB-S and DVB-C receivers, which export variations of .DBM-files
 
+<a name="vantage"/>Vantage (Intek Digital firmware)
+---
+"Channel dd-mm-yyyy.si" files saved by Vantage DVB receivers with firmware from Intek Digital, e.g. Vantage HD 6000 S  
+(the "System\*.sis" and "Timer\*.sit" files saved along with it are not needed)
+
 <a name="visionedge"/>VISION EDGE 4K
 ---
 database.db file exported by this DVB-S/C/T set-top-box
