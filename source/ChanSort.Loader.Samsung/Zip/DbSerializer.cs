@@ -26,13 +26,12 @@ namespace ChanSort.Loader.Samsung.Zip
   /// While it's easy to ready strings by casting them to BLOBs, there is a severe catch writing strings to the database.
   /// Saving a byte[] as BLOB changes the value's data type in the database to BLOB and the TV receives byte[] instead of string - booom!
   /// Saving a byte[] as TEXT leads to automatic conversion in the Sqlite library, decoding it as UTF16LE and writing it in LE byte-order - booom!
-  /// The hack is to pass a "Chinese"-ified string to the DB, manually swapping byte order through chained LE-encode + BE-decode
-  /// That does NOT work for format 1242 though.
+  /// The solution is to pass the SQL parameter as BLOB with the expected byte order and cast the value to TEXT in the SQL update statement.
+  /// This works with Microsoft.Data.Sqlite 5.0.8 / SQLitePCLRaw 2.0.4 and again with SQLite 3.53.3, but it did not with
+  /// Microsoft.Data.Sqlite 7.0.0 / SQLitePCLRaw 2.1.2, where the value ended up in the database as UTF16-LE.
   /// 
-  /// Up until Microsoft.Data.Sqlite version 5.0.8 with SQLitePCLRaw 2.0.4 a workaround was to pass the SQL parameter as BLOB
-  /// with the expected byte order and cast the value to TEXT in the SQL update statement.
-  /// With Microsoft.Data.Sqlite version 7.0.0 and SQLitePCLRaw 2.1.2 this no longer work and the TEXT value ends up in the
-  /// database column as a readable UTF16-LE string instead of the expected reversed UTF16-BE. 
+  /// Passing a "Chinese"-ified string with swapped byte order (chained LE-encode + BE-decode) is NOT an option: characters like
+  /// "Ü" (U+00DC) or "ß" (U+00DF) turn into unpaired surrogates (U+DC00, U+DF00), which are replaced with U+FFFD.
   ///
   /// Format "1242"
   /// 
@@ -563,7 +562,7 @@ namespace ChanSort.Loader.Samsung.Zip
     {
       var canUpdateNames = this.Features.ChannelNameEdit != ChannelNameEditMode.None;
       var cmd = conn.CreateCommand();
-      var updateSrvName = canUpdateNames ? ", srvName=@srvname" : "";
+      var updateSrvName = canUpdateNames ? ", srvName=cast(@srvname as text)" : "";
       cmd.CommandText = "update SRV set major=@nr, lockMode=@lock, hideGuide=@hidden, hidden=@hidden, numSel=@numsel" + updateSrvName + "  where srvId=@id";
       cmd.Parameters.Add("@id", SqliteType.Integer);
       cmd.Parameters.Add("@nr", SqliteType.Integer);
@@ -571,7 +570,7 @@ namespace ChanSort.Loader.Samsung.Zip
       cmd.Parameters.Add("@hidden", SqliteType.Integer);
       cmd.Parameters.Add("@numsel", SqliteType.Integer);
       if (canUpdateNames)
-        cmd.Parameters.Add("@srvname", SqliteType.Text);
+        cmd.Parameters.Add("@srvname", SqliteType.Blob);
 
       cmd.Prepare();
       return cmd;
@@ -663,7 +662,7 @@ namespace ChanSort.Loader.Samsung.Zip
         cmdUpdateSrv.Parameters["@hidden"].Value = channel.Hidden;
         cmdUpdateSrv.Parameters["@numsel"].Value = !channel.Skip;
         if (canUpdateNames)
-          cmdUpdateSrv.Parameters["@srvname"].Value = channel.Name == null ? (object)DBNull.Value : encoding.GetString(Encoding.Unicode.GetBytes(channel.Name)); // convert string => UTF16LE => string with flipped byte order (looking "Chinese")
+          cmdUpdateSrv.Parameters["@srvname"].Value = channel.Name == null ? (object)DBNull.Value : encoding.GetBytes(channel.Name); // raw bytes, the "cast" in the SQL statement keeps the data type TEXT
         cmdUpdateSrv.ExecuteNonQuery();
 
         if (cmdUpdateIp != null && channel.JsonModified)
