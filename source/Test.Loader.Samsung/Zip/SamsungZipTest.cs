@@ -1,12 +1,14 @@
 ﻿using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System;
 using System.Linq;
 using System.Text;
 using ChanSort;
 using ChanSort.Api;
 using ChanSort.Loader.Samsung;
+using Microsoft.Data.Sqlite;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Test.Loader.Samsung.Zip
@@ -111,6 +113,59 @@ namespace Test.Loader.Samsung.Zip
     }
     #endregion
 
+
+    #region TestSavingChannelNames
+    [TestMethod]
+    public void TestSavingChannelNames()
+    {
+      var tempFile = TestUtils.DeploymentItem("Test.Loader.Samsung\\Zip\\TestFiles\\Channel_list_T-KTMDEUC-1132.6.zip");
+      var origNames = ReadRawNames(tempFile, "dvbc");
+
+      var plugin = new SamsungPlugin();
+      var ser = plugin.CreateSerializer(tempFile);
+      ser.Load();
+      ser.DataRoot.ValidateAfterLoad();
+      ser.DataRoot.ApplyCurrentProgramNumbers();
+
+      // "Ü" is U+00DC, which must not be handled as a surrogate when the byte order is swapped
+      var channels = ser.DataRoot.GetChannelList(SignalSource.DvbC).Channels;
+      Assert.AreEqual(1, channels.Count(ch => ch.Name == "MDR THÜRINGEN"));
+      var kultur = channels.First(ch => ch.Name == "MDR KULTUR");
+      kultur.Name = "Kültür ÜßÝØ";
+      ser.Save();
+
+      // values and data types of all other names must be unchanged
+      var newNames = ReadRawNames(tempFile, "dvbc");
+      Assert.AreEqual(origNames.Count, newNames.Count);
+      foreach (var entry in origNames)
+      {
+        var expected = entry.Key == kultur.RecordIndex ? "text:" + BitConverter.ToString(Encoding.BigEndianUnicode.GetBytes("Kültür ÜßÝØ")) : entry.Value;
+        Assert.AreEqual(expected, newNames[entry.Key]);
+      }
+    }
+
+    private static Dictionary<long, string> ReadRawNames(string zipFile, string dbName)
+    {
+      var dir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+      ZipFile.ExtractToDirectory(zipFile, dir);
+      try
+      {
+        var names = new Dictionary<long, string>();
+        using var conn = new SqliteConnection(Tools.SqlConnectionString(Path.Combine(dir, dbName)));
+        conn.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "select srvId, typeof(srvName), cast(srvName as blob) from SRV";
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+          names.Add(r.GetInt64(0), r.GetString(1) + ":" + BitConverter.ToString((byte[])r.GetValue(2)));
+        return names;
+      }
+      finally
+      {
+        Directory.Delete(dir, true);
+      }
+    }
+    #endregion
 
     #region TestChannelAndFavListEditing
     [TestMethod]
